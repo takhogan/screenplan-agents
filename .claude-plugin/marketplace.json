@@ -1,0 +1,11 @@
+{
+  "name": "screenplan",
+  "owner": { "name": "ScreenPlan" },
+  "plugins": [
+    {
+      "name": "screenplan",
+      "source": "./",
+      "description": "ScreenPlan agents for Claude Code: a script builder (/build-screenplan-script) and a run monitor."
+    }
+  ]
+}

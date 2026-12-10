@@ -1,0 +1,7 @@
+{
+  "name": "@screenplan/agents",
+  "version": "1.0.0",
+  "description": "Claude Code subagents and skills for ScreenPlan, with prompts for other agent frameworks. The ScreenPlan app installs them into ~/.claude.",
+  "license": "ISC",
+  "files": ["agents", "skills", "prompts", ".claude-plugin", "README.md"]
+}
