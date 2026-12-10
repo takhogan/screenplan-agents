@@ -20,9 +20,10 @@ and retries stay in its own context. Its rules are the screenplan server's
   a name for the task). For a change or repair of a published script, the builder
   copies it onto the branch itself.
 - **Capture every known state.** The builder scores its detects against your
-  captures, and with no device it cannot take them itself. One `capture_screen`
-  (or a run image) per state the script must recognise: each start state, each
-  dialog or screen on the way, and the end state. Name each and say what marks it.
+  captures, and with no device it cannot take them itself. For each state the
+  script must recognise (each start state, each dialog or screen on the way, the
+  end state), give a `capture_screen` id (kept a day) or a run folder whose kept
+  screenshots show it. Name each and say what marks it.
 - **Decide whose device it is.**
   - `captures-only` (the default): you keep driving the device; the builder never
     touches it. Choose this when you are in the middle of a task on it.
@@ -52,6 +53,7 @@ devices: { desktop0: "pikvm:02-10.0.0.5" }
 states:
   - { name: card shown, captures: [cap-111], marks: "Allow / Skip buttons under a 'Run command?' card" }
   - { name: no card, captures: [cap-112], marks: "chat input box with no card above it" }
+  - { name: second card queued, runFolders: ["00031-ExampleApp_ApproveCard-2026-12-09 11-20-05"], marks: "two cards stacked" }
 inputs:
   - { name: expectedTitle, means: "the card's title to approve", example: "Run command?" }
 device: captures-only                   # or: handed
