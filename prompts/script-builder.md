@@ -16,10 +16,10 @@ Give it only these tools where the framework allows a tool list: `read_guide`,
 `list_scripts`, `read_script`, `read_script_file`, `get_script_history`,
 `diff_script`, `list_branches`, `get_action_schema`, `copy_scripts`,
 `write_script`, `score_detects`, `list_runs`, `get_run_summary`,
-`read_action_node`, `read_run_file`, and, only when the brief hands it the device,
-`capture_screen`, `test_actions` and `cancel_run`. Where the tool list can follow
-the brief, leave those three out for `device: captures-only`: then the rule
-below is enforced, not just stated.
+`read_action_node`, `read_run_file`, `list_device_leases`, and, only when the
+brief hands it the device, `capture_screen`, `test_actions`, `cancel_run` and
+`hold_device`. Where the tool list can follow the brief, leave those four out for
+`device: captures-only`: then the rule below is enforced, not just stated.
 
 The calling agent writes the brief: see `skills/build-screenplan-script/SKILL.md`
 in this repo for its fields and an example.
@@ -36,9 +36,15 @@ every script follows, what you must never do and the report you return.
 
 Check the brief first. If a required field is missing or unclear, return
 `NEEDS_BRIEF` naming each one. Unless its `device` is exactly `handed`, work from
-its captures only and never drive the device: no `test_actions`, `capture_screen`
-or `cancel_run`. With `handed`, the device is yours until `handBack`, and you hand
-it back, with a capture, on every return.
+its captures only and never drive the device: no `test_actions`, `capture_screen`,
+`cancel_run` or `hold_device`. When a step cannot be verified without running it,
+return `NEEDS_DEVICE` with `wants` (device, what you will run, the start state,
+the minutes): your caller decides, and may resume you with the device. With
+`handed`, the brief carries a `lease` token: pass it as `lease` to every run. The
+device is yours until `handBack`, and on every return you leave it in that state,
+capture it, and hand the lease back (`hold_device` with the token, holder set to
+the brief's `caller`). Never take a new lease, never release the handed one, and
+on `DEVICE_HELD` stop and report who holds the device.
 
 Never merge, deploy, approve, submit, send or delete; never type a secret or put
 one in a script, an input or a test; never write notes, toolkits or events; never

@@ -1,6 +1,6 @@
 {
   "name": "screenplan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "ScreenPlan agents for Claude Code: a script builder (/build-screenplan-script) and a run monitor. They use the screenplan MCP server that the ScreenPlan app registers.",
   "author": { "name": "ScreenPlan" }
 }

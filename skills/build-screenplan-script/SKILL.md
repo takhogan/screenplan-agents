@@ -29,8 +29,14 @@ and retries stay in its own context. Its rules are the screenplan server's
     touches it. Choose this when you are in the middle of a task on it.
   - `handed`: you stop using the device until the builder returns, and say what
     state it must leave it in (`handBack`). Choose this only when you can wait and
-    the script needs live tests (a click-retry loop, timing, typing).
-  While a builder holds a handed device, do not drive that device.
+    the script needs live tests (a click-retry loop, timing, typing). Take the
+    device's lease first: `hold_device` with holder `screenplan-script-builder`
+    and a purpose naming the script, and put its `token` in the brief as `lease`.
+    `DEVICE_HELD` means another session holds it: tell the user who, and start
+    the builder with `captures-only` or wait.
+  While a builder holds a handed device, do not drive that device. Your own tool
+  results then end with a lease notice saying the builder holds it, and who else
+  has asked for it.
 
 ## 2. Start it
 
@@ -57,6 +63,8 @@ states:
 inputs:
   - { name: expectedTitle, means: "the card's title to approve", example: "Run command?" }
 device: captures-only                   # or: handed
+# lease: "<token from hold_device>"                # with handed only
+# caller: main session                             # with handed: who the lease goes back to
 # handBack: { state: no card, by: "15 minutes" }   # with handed only
 # runFolder: "00412-ExampleApp_ApproveCard-2026-12-10 14-02-11"   # for a repair
 # callers: [ExampleApp_DoTask]
@@ -71,13 +79,21 @@ follow it, and pass the same brief.
 
 - **`NEEDS_BRIEF` or `EXISTS`**: give it what it names, or switch to the script it
   found, and start it again.
+- **`NEEDS_DEVICE`**: it asks for the device instead of taking it; `wants` says
+  which, for what, from which state and for how long. To grant it, take the lease
+  as above, bring the device to `wants.startState`, and resume the same builder
+  (in Claude Code, `SendMessage` to it, which keeps its context) with
+  `device: handed`, the `lease`, `caller` and `handBack`. Otherwise tell it no,
+  and it finishes as `partial`.
 - **`built` or `partial`**: its `verified` list is what tools showed; its
   `notVerified` and `needs` are open. Before you rely on the script, run it whole
   from a real start state yourself (`test_actions`, or `run_draft_step` for a
   toolkit member), and watch it. Check its `commit` with `diff_script` when the
   change matters. Tell the user any `fragile` score.
 - **A handed device**: check `device.handedBack` and its capture before you drive
-  the device again.
+  the device again. The lease is back with you (`device.lease.holder` is your
+  `caller`): pass its token to your own runs, and `release_device` it as soon as
+  you are done with the device.
 - **`noteFacts`**: put them in the right note (app, host or workspace) yourself,
   if they hold.
 - **Merging stays yours**: name the branch, its workspace, every script on it and
