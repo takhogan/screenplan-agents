@@ -24,6 +24,18 @@ and retries stay in its own context. Its rules are the screenplan server's
   script must recognise (each start state, each dialog or screen on the way, the
   end state), give a `capture_screen` id (kept a day) or a run folder whose kept
   screenshots show it. Name each and say what marks it.
+- **Pick the effort.**
+  - `low` (the default): the script is a means to your task, and most are never
+    used again. The builder strings the steps together in a straight line, checks
+    each detect once against its capture, and does not test it: you run it to do
+    the task, and if it breaks you resume the builder with the failing
+    `runFolder` for a quick fix (2 passes by default).
+  - `high`: the user asked for the script itself ("make a script that…", "build
+    a tool for…"), or it will be merged into a published script or a toolkit that
+    other scripts or agents call. The builder then does the full job: every
+    state, scoring against all of them, retry loops, test runs.
+  Where the framework's subagent call takes a reasoning effort (Claude Code's
+  Agent tool does), pass the same level.
 - **Decide whose device it is.**
   - `captures-only` (the default): you keep driving the device; the builder never
     touches it. Choose this when you are in the middle of a task on it.
@@ -62,13 +74,14 @@ states:
   - { name: second card queued, runFolders: ["00031-ExampleApp_ApproveCard-2026-12-09 11-20-05"], marks: "two cards stacked" }
 inputs:
   - { name: expectedTitle, means: "the card's title to approve", example: "Run command?" }
+effort: low                             # or: high
 device: captures-only                   # or: handed
 # lease: "<token from hold_device>"                # with handed only
 # caller: main session                             # with handed: who the lease goes back to
 # handBack: { state: no card, by: "15 minutes" }   # with handed only
 # runFolder: "00412-ExampleApp_ApproveCard-2026-12-10 14-02-11"   # for a repair
 # callers: [ExampleApp_DoTask]
-# limits: { passes: 6 }
+# limits: { passes: 2 }                # default 2 at low, 6 at high
 ```
 
 If this framework has no `screenplan-script-builder` subagent, start a general
@@ -85,6 +98,9 @@ follow it, and pass the same brief.
   (in Claude Code, `SendMessage` to it, which keeps its context) with
   `device: handed`, the `lease`, `caller` and `handBack`. Otherwise tell it no,
   and it finishes as `partial`.
+- **`low` effort**: run the script yourself to do the task. When it fails,
+  resume the same builder (`SendMessage`) with the run's `runFolder` and
+  `hostSerial`, and it fixes the step that broke.
 - **`built` or `partial`**: its `verified` list is what tools showed; its
   `notVerified` and `needs` are open. Before you rely on the script, run it whole
   from a real start state yourself (`test_actions`, or `run_draft_step` for a
@@ -97,6 +113,8 @@ follow it, and pass the same brief.
 - **`noteFacts`**: put them in the right note (app, host or workspace) yourself,
   if they hold.
 - **Merging stays yours**: name the branch, its workspace, every script on it and
-  the callers of each when you ask the user, as for any merge.
+  the callers of each when you ask the user, as for any merge. A script built at
+  `low` stays on its branch unless the user, told it was built at low effort and
+  run only for this task, still wants it merged.
 - **More than one script**: start one builder per script, one at a time per
   device. Builders working from captures only can run side by side.
